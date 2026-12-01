@@ -24,6 +24,9 @@ Produkte von PM Networks. Home Assistant und HACS erkennen 2026.12.1 als neuer a
   `button.haustur_tur_offnen`) vor. Sie sucht jetzt in der Entitäts-Registry nach dem Klingel-Sensor und dem
   Türöffner dieser Integration, unabhängig davon, wie die Intercom in Ring heißt. Wird nichts gefunden, bleiben die
   Felder leer und die Karte zeigt keinen Türöffner. Bestehende Karten mit eingetragenen Entitäten ändern sich nicht.
+- **Prüfungen und Releases auf GitHub.** Neue GitHub Actions: `ci.yml` prüft jeden PR (Python, Karte, hassfest,
+  HACS-Validierung, Version und Changelog); `release.yml` legt beim Merge einer neuen Version auf `main` Tag und
+  Release selbst an, mit dem passenden Abschnitt dieses Changelogs als Text.
 - **README.** Abschnitt „Automationen auf das Klingeln“ statt eines Abschnitts zur Umstellung einer bestimmten
   Automation; Hinweis, dass die Entitäts-IDs vom Gerätenamen abhängen; neue Abschnitte „Versionen“ und „Lizenz“.
 

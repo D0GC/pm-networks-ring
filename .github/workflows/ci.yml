@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Python übersetzbar
+        run: python -m compileall -q custom_components
+      - name: Karte (JavaScript)
+        run: node --check custom_components/pm_ring_intercom/www/pm-intercom-card.js
+      - name: Version im Changelog
+        run: |
+          VERSION="$(python3 -c 'import json; print(json.load(open("custom_components/pm_ring_intercom/manifest.json", encoding="utf-8"))["version"])')"
+          python3 -c 'import re,sys; v=sys.argv[1]; assert re.fullmatch(r"\d{4}\.\d{1,2}\.\d+", v), f"Version {v} ist keine Kalenderversion JJJJ.MM.N"' "$VERSION"
+          grep -qE "^## ${VERSION//./\\.}( |$)" CHANGELOG.md || { echo "::error::Kein Abschnitt '## $VERSION' in CHANGELOG.md"; exit 1; }
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # Beschreibung und Topics des Repositorys werden in den GitHub-Einstellungen gepflegt
+          ignore: "description topics"
