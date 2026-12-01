@@ -5,12 +5,12 @@
 <p align="center">
   <a href="https://pm-networks.com"><img src="https://img.shields.io/badge/Website-pm--networks.com-784295?style=flat-square" alt="Website pm-networks.com"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Integration-443171?style=flat-square" alt="HACS Integration"></a>
-  <img src="https://img.shields.io/badge/Version-1.0.5-262252?style=flat-square" alt="Version 1.0.5">
+  <img src="https://img.shields.io/badge/Version-2026.12.1-262252?style=flat-square" alt="Version 2026.12.1">
 </p>
 
 # PM Ring Intercom
 
-Eigene Home-Assistant-Integration für die **Ring Intercom** an der Haustür (Siedle HT 511-01).
+Eigene Home-Assistant-Integration für die **Ring Intercom** an der Haus- oder Wohnungstür (erprobt an einer Siedle HT 511-01).
 Sie erfasst das Klingeln wieder sofort und stellt das **Intercom-Audio** für ein Gespräch über den Browser bereit.
 
 > **PM Networks:** weitere Integrationen und Apps für Home Assistant auf [pm-networks.com](https://pm-networks.com).
@@ -62,9 +62,11 @@ Zusätzlich gibt es das Bus-Ereignis `pm_ring_intercom_ding` und den Dienst `pm_
 
 Die offizielle Ring-Integration bleibt für die übrigen Ring-Geräte bestehen. Für die Intercom liefert sie nur noch Lautstärken, Batterie und Signal; Klingeln und Türöffner kommen aus PM Ring Intercom.
 
-## Umstellung von VisioGong
+## Automationen auf das Klingeln
 
-Empfohlen ist ein Zustandsauslöser auf das neue Ereignis:
+Die Entitäts-IDs richten sich nach dem Namen der Intercom in Ring. Die Beispiele gehen von einem Gerät „Haustür“ aus.
+Bestehende Automationen, die bisher auf die offizielle Ring-Integration hören, stellen Sie am besten auf einen
+Zustandsauslöser auf das neue Ereignis um:
 
 ```yaml
 triggers:
@@ -88,7 +90,8 @@ Ring baut Live-Gespräche über einen eigenen WebRTC-Signalisierungsdienst auf (
 
 ### Karte
 
-Die Integration liefert die Karte `custom:pm-intercom-card` mit, eine Ressource ist nicht nötig.
+Die Integration liefert die Karte `custom:pm-intercom-card` mit, eine Ressource ist nicht nötig. Beim Hinzufügen über
+den Karten-Dialog trägt sie Klingel-Sensor und Türöffner dieser Integration selbst ein, gleich wie die Intercom heißt.
 
 ```yaml
 type: custom:pm-intercom-card
@@ -131,6 +134,16 @@ Meldet `binary_sensor.haustur_push_verbindung` das Klingeln dauerhaft nur unter 
 Die Integration bringt Symbol und Logo im PM-Networks-Design selbst mit (`custom_components/pm_ring_intercom/brand/`,
 ab Home Assistant 2025.3). Sichtbar werden sie nach einem Neustart von Home Assistant; gegebenenfalls den
 Browser-Cache leeren.
+
+## Versionen
+
+Ab 2026.12.1 folgen die Versionen dem Kalenderschema `JJJJ.MM.N` (Tag `vJJJJ.MM.N`). Home Assistant und HACS
+erkennen 2026.12.1 als neuer als 1.0.5. Änderungen stehen im [CHANGELOG](CHANGELOG.md).
+
+## Lizenz
+
+Proprietär, alle Rechte vorbehalten, siehe [LICENSE](LICENSE). © 2026 PM Networks. Die Installation über HACS zur
+eigenen, privaten Nutzung ist vorgesehen; weitere Rechte werden nicht eingeräumt.
 
 ## Entwicklung
 
