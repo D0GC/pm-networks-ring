@@ -9,8 +9,10 @@ Produkte von PM Networks. Home Assistant und HACS erkennen 2026.12.1 als neuer a
 
 ### Neu
 
-- **Lizenz.** Das Repository enthält jetzt eine `LICENSE` (MIT, © 2026 PM Networks), wie PM Klima. Bisher fehlte
-  eine Lizenzangabe; damit war die Nutzung rechtlich nicht geregelt.
+- **Lizenz.** Das Repository enthält jetzt eine `LICENSE`: proprietär, © 2026 PM Networks, alle Rechte vorbehalten
+  (wie PM Panel Studio). Die Installation über HACS zur eigenen, privaten Nutzung bleibt vorgesehen. Bisher fehlte
+  eine Lizenzangabe; damit war die Nutzung rechtlich nicht geregelt. Dazu `AGENTS.md` mit den Regeln für
+  KI-Assistenten.
 - **CHANGELOG.** Änderungen werden ab dieser Version hier festgehalten.
 
 ### Geändert

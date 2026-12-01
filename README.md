@@ -142,7 +142,8 @@ erkennen 2026.12.1 als neuer als 1.0.5. Änderungen stehen im [CHANGELOG](CHANGE
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE). © 2026 PM Networks.
+Proprietär, alle Rechte vorbehalten, siehe [LICENSE](LICENSE). © 2026 PM Networks. Die Installation über HACS zur
+eigenen, privaten Nutzung ist vorgesehen; weitere Rechte werden nicht eingeräumt.
 
 ## Entwicklung
 
