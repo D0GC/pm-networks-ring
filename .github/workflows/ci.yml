@@ -39,5 +39,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Beschreibung und Topics des Repositorys werden in den GitHub-Einstellungen gepflegt
-          ignore: "description topics"
+          # Beschreibung und Topics werden in den GitHub-Einstellungen gepflegt. Die Lizenz ist proprietär und hat
+          # keine SPDX-Kennung; HACS kann sie deshalb nicht erkennen (PM Ring ist ein benutzerdefiniertes Repository).
+          ignore: "description topics license"
