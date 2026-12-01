@@ -2,8 +2,8 @@
  * PM Intercom Card – Intercom-Audio der Ring Intercom (experimentell).
  *
  * type: custom:pm-intercom-card
- * klingelt: binary_sensor.haustur_klingelt    # optional, hebt die Karte hervor
- * tueroeffner: button.haustur_tur_offnen      # optional, Auslösen nach 2 s Halten
+ * klingelt: binary_sensor.<intercom>_klingelt  # optional, hebt die Karte hervor
+ * tueroeffner: button.<intercom>_tur_offnen    # optional, Auslösen nach 2 s Halten
  * titel: Haustür                              # optional
  * entry_id: …                                 # nur bei mehreren Intercoms
  * ice_servers: [{urls: "stun:stun.l.google.com:19302"}]   # optional
@@ -11,7 +11,7 @@
  * Das Mikrofon funktioniert nur in einem sicheren Kontext (HTTPS oder localhost).
  */
 
-const VERSION = "1.0.0";
+const VERSION = "2026.12.1";
 
 class PmIntercomCard extends HTMLElement {
   setConfig(config) {
@@ -30,8 +30,20 @@ class PmIntercomCard extends HTMLElement {
     return 3;
   }
 
-  static getStubConfig() {
-    return { klingelt: "binary_sensor.haustur_klingelt", tueroeffner: "button.haustur_tur_offnen" };
+  // Vorschlag im Karten-Dialog: Entitäten dieser Integration aus der Registry (Plattform und Übersetzungsschlüssel),
+  // unabhängig davon, wie die Intercom in Home Assistant heißt. Nichts gefunden: Felder bleiben leer.
+  static getStubConfig(hass) {
+    const reg = (hass && hass.entities) || {};
+    const finde = (domain, key) =>
+      Object.keys(reg)
+        .sort()
+        .find((e) => e.startsWith(domain + ".") && reg[e].platform === "pm_ring_intercom" && reg[e].translation_key === key);
+    const stub = {};
+    const klingelt = finde("binary_sensor", "klingelt");
+    const tueroeffner = finde("button", "tuer_oeffnen");
+    if (klingelt) stub.klingelt = klingelt;
+    if (tueroeffner) stub.tueroeffner = tueroeffner;
+    return stub;
   }
 
   _render() {
