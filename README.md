@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://pm-networks.com"><img src="https://img.shields.io/badge/Website-pm--networks.com-784295?style=flat-square" alt="Website pm-networks.com"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Integration-443171?style=flat-square" alt="HACS Integration"></a>
-  <img src="https://img.shields.io/badge/Version-2026.12.1-262252?style=flat-square" alt="Version 2026.12.1">
+  <img src="https://img.shields.io/badge/Version-2026.12.2-262252?style=flat-square" alt="Version 2026.12.2">
 </p>
 
 # PM Ring Intercom
