@@ -3,6 +3,8 @@ name: Release
 # Release ohne Handarbeit: Erhöht ein Merge auf main die Version in manifest.json, legt dieser Workflow nach grünen
 # Prüfungen Tag und Release an. Den Text liefert der Abschnitt „## <Version>“ aus CHANGELOG.md. HACS bietet das
 # Update danach an.
+# Beta-Versionen (JJJJ.MM.N.bM) werden als Vorabversion veröffentlicht, in der Regel über einen Tag auf dem Beta-Stand.
+# HACS bietet sie nur an, wenn Vorabversionen für dieses Repository eingeschaltet sind.
 
 on:
   push:
@@ -53,6 +55,10 @@ jobs:
               exit 1
             fi
           fi
+          case "$VERSION" in
+            *.b*) { echo "beta=true"; echo "stable=false"; } >> "$GITHUB_OUTPUT" ;;
+            *) { echo "beta=false"; echo "stable=true"; } >> "$GITHUB_OUTPUT" ;;
+          esac
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "neu=true" >> "$GITHUB_OUTPUT"
 
@@ -95,6 +101,6 @@ jobs:
           name: PM Ring Intercom ${{ steps.version.outputs.version }}
           body_path: release_body.md
           draft: false
-          prerelease: false
-          make_latest: true
+          prerelease: ${{ steps.version.outputs.beta }}
+          make_latest: ${{ steps.version.outputs.stable }}
           files: pm_ring_intercom.zip

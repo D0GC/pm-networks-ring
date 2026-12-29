@@ -19,6 +19,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 import pytest
+from ring_doorbell.listen.eventlistener import RingEventListener
 
 from homeassistant.core import HomeAssistant
 
@@ -28,6 +29,7 @@ from custom_components.pm_ring_intercom.const import (
     DOMAIN,
 )
 
+from .conftest import setze_gestartet
 from .test_init import INTERCOM_ID, _intercom
 
 PUSH_ENTITY = "binary_sensor.haustur_push_connection"
@@ -92,14 +94,14 @@ class FakeFcm:
         receiver = listener._receiver
         receiver.run_state = FakeRunState.STARTED
         receiver.do_listen = True
-        listener.started = True
+        setze_gestartet(listener, True)
         if creds in self.poisoned:
             # Die unbestätigte Nachricht wird sofort wieder zugestellt.
             receiver.die()
         return True
 
     async def stop(self, listener: Any) -> None:
-        listener.started = False
+        setze_gestartet(listener, False)
         receiver = listener._receiver
         if receiver and receiver.run_state not in (
             FakeRunState.STOPPING,
@@ -332,3 +334,26 @@ async def test_token_refresh_does_not_reload(hass: HomeAssistant, fcm: FakeFcm) 
         hass.config_entries.async_update_entry(entry, options={CONF_POLL_INTERVAL: 20})
         await hass.async_block_till_done()
         reload.assert_awaited_once_with(entry.entry_id)
+
+
+async def test_started_without_receiver_is_not_connected(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, fcm: FakeFcm
+) -> None:
+    """ring_doorbell ab 0.10: gestartet, aber FCM-Anmeldung gescheitert und kein Empfänger.
+
+    Der Push gilt dann nicht als verbunden, nach drei Minuten startet die Überwachung neu.
+    """
+    if not hasattr(RingEventListener, "connected"):
+        pytest.skip("nur ring_doorbell ab 0.10")
+    entry = await _setup(hass, fcm)
+    hub = entry.runtime_data.hub
+    hub.listener._receiver = None
+    assert hub.listener.started is True
+    assert hub.push_connected is False
+    starts = len(fcm.starts)
+    await _tick(hass, freezer, 31)
+    assert hass.states.get(PUSH_ENTITY).state == "off"
+    for _ in range(8):
+        await _tick(hass, freezer, 31)
+    assert len(fcm.starts) == starts + 1
+    assert hass.states.get(PUSH_ENTITY).state == "on"
