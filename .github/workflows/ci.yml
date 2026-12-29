@@ -24,7 +24,7 @@ jobs:
       - name: Version im Changelog
         run: |
           VERSION="$(python3 -c 'import json; print(json.load(open("custom_components/pm_ring_intercom/manifest.json", encoding="utf-8"))["version"])')"
-          python3 -c 'import re,sys; v=sys.argv[1]; assert re.fullmatch(r"\d{4}\.\d{1,2}\.\d+", v), f"Version {v} ist keine Kalenderversion JJJJ.MM.N"' "$VERSION"
+          python3 -c 'import re,sys; v=sys.argv[1]; assert re.fullmatch(r"\d{4}\.\d{1,2}\.\d+(\.b\d+)?", v), f"Version {v} ist keine Kalenderversion JJJJ.MM.N oder JJJJ.MM.N.bM"' "$VERSION"
           grep -qE "^## ${VERSION//./\\.}( |$)" CHANGELOG.md || { echo "::error::Kein Abschnitt '## $VERSION' in CHANGELOG.md"; exit 1; }
 
   hassfest:

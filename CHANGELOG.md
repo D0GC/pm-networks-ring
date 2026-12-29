@@ -5,6 +5,42 @@ Alle nennenswerten Änderungen an PM Ring Intercom.
 Ab 2026.12.1 zählt PM Ring Intercom Versionen als Kalenderversion `JJJJ.MM.N` (Tag `vJJJJ.MM.N`), wie die übrigen
 Produkte von PM Networks. Home Assistant und HACS erkennen 2026.12.1 als neuer als 1.0.5.
 
+## 2026.12.2.b1 – 2026-12-29
+
+Beta. Stellt das Gegensprechen unter Home Assistant 2026.12.3 wieder her.
+
+### Behoben
+
+- **Gespräche brachen unter Home Assistant 2026.12.3 sofort ab.** Betroffen war jede Sprechverbindung, die über diese
+  Integration läuft: der Knopf *Sprechen* der Karte und des Wandpanels sowie Ansagen und Anrufbeantworter von
+  PM Panel Studio. Die Verbindung schien zustande zu kommen und endete nach etwa einer Sekunde, an der Tür war nichts
+  zu hören. Im Protokoll stand `AttributeError: 'str' object has no attribute 'type'`.
+  Ursache: Home Assistant 2026.12.3 bringt die Bibliothek `ring-doorbell` 0.11.1 mit (vorher 0.9.14). Sie führt die
+  Verbindung zu Ring mit einer anderen Technik, die Integration öffnete sie noch auf dem alten Weg. Die Integration
+  überlässt das Öffnen jetzt der Bibliothek. Ältere Fassungen von Home Assistant funktionieren unverändert weiter.
+- **Integration startet auch ohne das Paket `websockets`.** Die neue Ring-Bibliothek bringt es nicht mehr mit. In einer
+  Umgebung, in der es fehlt, hätte sich die Integration gar nicht laden lassen.
+- **Push-Verbindung wurde als verbunden angezeigt, obwohl die Anmeldung gescheitert war.** Die neue Bibliothek meldet sich
+  auch dann als gestartet, wenn die Anmeldung beim Push-Dienst fehlschlug. Der Sensor der Push-Verbindung zeigt in diesem
+  Fall jetzt „getrennt“, und die Überwachung startet den Empfang nach drei Minuten neu. Klingeln wird in dieser Zeit wie
+  bisher über die Abfrage erkannt.
+
+### Geändert
+
+- **Beta-Versionen.** Versionen wie `2026.12.2.b1` erscheinen auf GitHub als Vorabversion. Wer keine Vorabversionen
+  eingeschaltet hat, bekommt sie nicht angeboten.
+
+### Hinweise zum Update
+
+- In HACS für dieses Repository Vorabversionen einschalten, `2026.12.2.b1` laden und Home Assistant neu starten.
+- Einstellungen, Entitäten und die Anmeldung bei Ring bleiben unverändert.
+- Zurück zur vorigen Fassung: in HACS `2026.12.1` erneut laden und neu starten. Unter Home Assistant 2026.12.3 ist das
+  Gegensprechen damit wieder gestört.
+
+### Bekannte Einschränkungen
+
+- Geprüft gegen einen nachgebauten Ring-Server, noch nicht mit echtem Klingeln an einer Ring Intercom.
+
 ## 2026.12.1 – 2026-12-01
 
 ### Neu

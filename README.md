@@ -138,7 +138,9 @@ Browser-Cache leeren.
 ## Versionen
 
 Ab 2026.12.1 folgen die Versionen dem Kalenderschema `JJJJ.MM.N` (Tag `vJJJJ.MM.N`). Home Assistant und HACS
-erkennen 2026.12.1 als neuer als 1.0.5. Änderungen stehen im [CHANGELOG](CHANGELOG.md).
+erkennen 2026.12.1 als neuer als 1.0.5. Beta-Versionen tragen die Nummer der kommenden Version mit `.bM`
+(z. B. `2026.12.2.b1`) und erscheinen auf GitHub als Vorabversion; HACS bietet sie nur an, wenn Vorabversionen für
+dieses Repository eingeschaltet sind. Änderungen stehen im [CHANGELOG](CHANGELOG.md).
 
 ## Lizenz
 

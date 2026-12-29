@@ -5,6 +5,10 @@ Ring stellt Live-Sitzungen über einen Signalisierungs-Websocket bereit
 dabei immer Video an. Die Intercom hat keine Kamera. Diese Klasse fordert
 deshalb nur Audio an und protokolliert jede Signalisierungsnachricht, damit
 sichtbar wird, ob und wie Ring eine Intercom-Sitzung annimmt.
+
+ring_doorbell liest, schreibt und schließt die Verbindung selbst. Sie muss
+deshalb mit derselben Bibliothek geöffnet werden, die ring_doorbell verwendet:
+bis 0.9.x ``websockets``, ab 0.10 ``aiohttp`` (dort über ``_connect``).
 """
 
 from __future__ import annotations
@@ -23,9 +27,17 @@ from ring_doorbell.const import (
 )
 from ring_doorbell.exceptions import RingError
 from ring_doorbell.webrtcstream import RingWebRtcStream
-from websockets.asyncio.client import connect
+
+try:
+    # Nur für ring_doorbell 0.9.x; ab 0.10 gehört websockets nicht mehr dazu.
+    from websockets.asyncio.client import connect
+except ImportError:
+    connect = None
 
 _LOGGER = logging.getLogger(__name__)
+
+# ring_doorbell ab 0.10 öffnet die Verbindung selbst (aiohttp).
+_LIBRARY_CONNECTS = callable(getattr(RingWebRtcStream, "_connect", None))
 
 
 class IntercomWebRtcStream(RingWebRtcStream):
@@ -38,11 +50,36 @@ class IntercomWebRtcStream(RingWebRtcStream):
         self.log: list[str] = []
 
     def _remember(self, direction: str, payload: Any) -> None:
+        if isinstance(payload, bytes):
+            payload = payload.decode("utf-8", "replace")
         text = payload if isinstance(payload, str) else json.dumps(payload)
         # SDP und ICE kürzen, damit der Mitschnitt lesbar bleibt.
         self.log.append(f"{direction} {text[:400]}")
         del self.log[:-40]
         _LOGGER.debug("Signalisierung %s %s", direction, text)
+
+    async def _open_websocket(self, ws_uri: str) -> Any:
+        """Verbindung mit der Bibliothek öffnen, die ring_doorbell verwendet."""
+        if _LIBRARY_CONNECTS:
+            return await self._connect(ws_uri)
+        if connect is None:
+            raise RingError("Weder ring_doorbell noch websockets kann verbinden")
+        if not self.ssl_context:
+            loop = asyncio.get_running_loop()
+            self.ssl_context = await loop.run_in_executor(
+                None, ssl.create_default_context
+            )
+        return await connect(
+            ws_uri,
+            user_agent_header="android:com.ringapp",
+            ssl=self.ssl_context,
+        )
+
+    async def _send_offer(self, message: dict[str, Any]) -> None:
+        if _LIBRARY_CONNECTS:
+            await self.websocket.send_json(message)
+        else:
+            await self.websocket.send(json.dumps(message))
 
     async def _generate(self, sdp_offer: str) -> None:
         try:
@@ -53,16 +90,7 @@ class IntercomWebRtcStream(RingWebRtcStream):
             )
             ticket = req.json()["ticket"]
             ws_uri = RTC_STREAMING_WEB_SOCKET_ENDPOINT.format(uuid.uuid4(), ticket)
-            if not self.ssl_context:
-                loop = asyncio.get_running_loop()
-                self.ssl_context = await loop.run_in_executor(
-                    None, ssl.create_default_context
-                )
-            self.websocket = await connect(
-                ws_uri,
-                user_agent_header="android:com.ringapp",
-                ssl=self.ssl_context,
-            )
+            self.websocket = await self._open_websocket(ws_uri)
             self.dialog_id = str(uuid.uuid4())
             offer_msg = {
                 "method": "live_view",
@@ -79,12 +107,12 @@ class IntercomWebRtcStream(RingWebRtcStream):
             }
             self.read_task = asyncio.create_task(self.reader())
             self._remember(">>", {"method": "live_view", "doorbot_id": self.device_api_id})
-            await self.websocket.send(json.dumps(offer_msg))
+            await self._send_offer(offer_msg)
             self._offered_event.set()
         except Exception as ex:
             raise RingError("Live-Sitzung mit der Intercom fehlgeschlagen", ex) from ex
 
-    async def handle_message(self, message_str: str) -> None:
+    async def handle_message(self, message_str: str | bytes) -> None:
         """Nachricht mitschneiden und an die Basisklasse geben."""
         self._remember("<<", message_str)
         try:

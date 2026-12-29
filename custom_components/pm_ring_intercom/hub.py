@@ -248,8 +248,10 @@ class IntercomHub:
             return False
         receiver = getattr(self.listener, "_receiver", None)
         if receiver is None:
-            # Unbekannter Aufbau der Bibliothek: dem Startmerker vertrauen.
-            return True
+            # ring_doorbell ab 0.10 meldet auch dann „gestartet“, wenn die
+            # Anmeldung bei FCM scheiterte und gerade kein Empfänger besteht.
+            # Ältere Fassung: unbekannter Aufbau, dem Startmerker vertrauen.
+            return bool(getattr(self.listener, "connected", True))
         if self._receiver_failure(receiver) is not None:
             return False
         is_started = getattr(receiver, "is_started", None)
@@ -445,15 +447,18 @@ class IntercomHub:
         weil er auf Netzprobleme deutet, nicht auf eine Giftnachricht.
         """
         receiver = getattr(self.listener, "_receiver", None)
-        if receiver is None:
+        if receiver is None and getattr(self.listener, "connected", True):
             return None, False
-        if (failure := self._receiver_failure(receiver)) is not None:
+        if (
+            receiver is not None
+            and (failure := self._receiver_failure(receiver)) is not None
+        ):
             if detail := self._fcm_errors.last_error:
                 failure = f"{failure}: {detail}"
             return failure, True
 
         is_started = getattr(receiver, "is_started", None)
-        connected = True
+        connected = receiver is not None
         if callable(is_started):
             try:
                 connected = bool(is_started())

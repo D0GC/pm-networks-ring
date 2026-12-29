@@ -20,6 +20,8 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.pm_ring_intercom.const import DOMAIN, EVENT_DING
 
+from .conftest import setze_gestartet
+
 INTERCOM_ID = 123456
 
 
@@ -71,7 +73,8 @@ async def _setup(hass: HomeAssistant, intercom: MagicMock, *, push_error: Except
     async def _start(self, timeout=10):
         if push_error:
             raise push_error
-        self.started = True
+        setze_gestartet(self, True)
+        self._receiver = MagicMock(run_state=None, do_listen=True, tasks=[])
         return True
 
     with (
