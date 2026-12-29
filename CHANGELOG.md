@@ -5,9 +5,9 @@ Alle nennenswerten Änderungen an PM Ring Intercom.
 Ab 2026.12.1 zählt PM Ring Intercom Versionen als Kalenderversion `JJJJ.MM.N` (Tag `vJJJJ.MM.N`), wie die übrigen
 Produkte von PM Networks. Home Assistant und HACS erkennen 2026.12.1 als neuer als 1.0.5.
 
-## 2026.12.2.b1 – 2026-12-29
+## 2026.12.2 – 2026-12-30
 
-Beta. Stellt das Gegensprechen unter Home Assistant 2026.12.3 wieder her.
+Stellt das Gegensprechen unter Home Assistant 2026.12.3 wieder her. Inhaltlich gleich mit der Beta 2026.12.2.b1.
 
 ### Behoben
 
@@ -32,14 +32,16 @@ Beta. Stellt das Gegensprechen unter Home Assistant 2026.12.3 wieder her.
 
 ### Hinweise zum Update
 
-- In HACS für dieses Repository Vorabversionen einschalten, `2026.12.2.b1` laden und Home Assistant neu starten.
+- In HACS die Version `2026.12.2` laden und Home Assistant neu starten. Ohne Neustart bleibt die alte Fassung aktiv.
+- Wer die Beta `2026.12.2.b1` geladen hat, bekommt mit dieser Version keine Funktionsänderung.
 - Einstellungen, Entitäten und die Anmeldung bei Ring bleiben unverändert.
 - Zurück zur vorigen Fassung: in HACS `2026.12.1` erneut laden und neu starten. Unter Home Assistant 2026.12.3 ist das
   Gegensprechen damit wieder gestört.
 
 ### Bekannte Einschränkungen
 
-- Geprüft gegen einen nachgebauten Ring-Server, noch nicht mit echtem Klingeln an einer Ring Intercom.
+- Geprüft mit der alten und der neuen Ring-Bibliothek gegen einen nachgebauten Ring-Server. Mit echtem Klingeln an einer
+  Ring Intercom ist diese Version bei der Veröffentlichung noch nicht geprüft.
 
 ## 2026.12.1 – 2026-12-01
 

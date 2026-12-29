@@ -11,7 +11,7 @@
  * Das Mikrofon funktioniert nur in einem sicheren Kontext (HTTPS oder localhost).
  */
 
-const VERSION = "2026.12.2.b1";
+const VERSION = "2026.12.2";
 
 class PmIntercomCard extends HTMLElement {
   setConfig(config) {
